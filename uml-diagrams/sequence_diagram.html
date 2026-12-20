@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UML 2.5 Sequence Diagram — Charity Funding, Budget &amp; Procurement System</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .ll-head { cursor: pointer; transition: opacity 0.18s ease; }
+    .ll-head:hover rect.ll-box { stroke-width: 2.8px; }
+    .seq-item, .seq-frag, .seq-ll { transition: opacity 0.18s ease; }
+    .dimmed { opacity: 0.12; }
+    .highlighted { opacity: 1; }
+    .ll-selected rect.ll-box { stroke-width: 3.2px !important; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-[1640px] mx-auto px-4 py-5 space-y-4">
+    <!-- Top Header -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">UML 2.5 Sequence Diagram</span>
+          <span class="text-xs text-[var(--muted-foreground)]">10 Lifelines · 4 Phases · UC-01..UC-29 · Exact Class Diagram Methods</span>
+        </div>
+        <h1 class="text-lg font-semibold mt-1 text-[var(--foreground)]">Charity Funding, Budget &amp; Procurement System — End-to-End Sequence Diagram</h1>
+        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Cross-diagram synchronized with the finalized Use Case Diagram (UC-01..UC-29), Activity Diagram (Phase 1 &amp; Phase 4 parallel <code>par</code> branches with retry resilience, corrected UC-17, milestones &amp; event-indexed read-only donor UI), and Class Diagram method signatures. Click any lifeline or phase pill to filter.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnReset" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)] transition cursor-pointer">Show All</button>
+        <button id="btnExportSvg" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">Export SVG (Thesis Print)</button>
+      </div>
+    </div>
+
+    <!-- Phase Filter Bar -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-wrap items-center gap-2">
+      <span class="text-xs font-medium text-[var(--muted-foreground)] mr-1">Focus Phase:</span>
+      <div id="phasePills" class="flex flex-wrap gap-1.5"></div>
+    </div>
+
+    <!-- Diagram Canvas -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 overflow-x-auto">
+      <svg id="seqSvg" viewBox="0 0 2400 3740" class="w-full min-w-[1200px] h-auto select-none block" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- Synchronous call: filled triangle arrowheads -->
+          <marker id="sync-slate" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+            <polygon points="1,1.5 11,6 1,10.5" fill="var(--foreground)"/>
+          </marker>
+          <marker id="sync-blue" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+            <polygon points="1,1.5 11,6 1,10.5" fill="var(--chart-1)"/>
+          </marker>
+          <marker id="sync-teal" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+            <polygon points="1,1.5 11,6 1,10.5" fill="var(--chart-2)"/>
+          </marker>
+          <marker id="sync-amber" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+            <polygon points="1,1.5 11,6 1,10.5" fill="var(--chart-3)"/>
+          </marker>
+          <marker id="sync-rose" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+            <polygon points="1,1.5 11,6 1,10.5" fill="var(--chart-4)"/>
+          </marker>
+          <marker id="sync-purple" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+            <polygon points="1,1.5 11,6 1,10.5" fill="var(--chart-5)"/>
+          </marker>
+          <!-- Asynchronous & Reply/Return: open V stick arrowheads -->
+          <marker id="open-slate" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 10 6 L 1 10.5" fill="none" stroke="var(--foreground)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+          <marker id="open-blue" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 10 6 L 1 10.5" fill="none" stroke="var(--chart-1)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+          <marker id="open-teal" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 10 6 L 1 10.5" fill="none" stroke="var(--chart-2)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+          <marker id="open-amber" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 10 6 L 1 10.5" fill="none" stroke="var(--chart-3)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+          <marker id="open-rose" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 10 6 L 1 10.5" fill="none" stroke="var(--chart-4)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+          <marker id="open-purple" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 10 6 L 1 10.5" fill="none" stroke="var(--chart-5)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+
+        <!-- Header Banner -->
+        <rect x="24" y="14" width="2352" height="68" rx="10" fill="var(--chart-6)" />
+        <text x="50" y="44" font-size="22" font-weight="700" fill="#ffffff">Charity Funding, Budget &amp; Procurement System — Sequence Diagram</text>
+        <text x="50" y="68" font-size="13.5" fill="#cbd5e1">Cross-Synced with Use Case (UC-01..UC-29), Activity (Par Fork/Join, UC-17, Milestones, Donor View) &amp; Class Diagram Method Signatures</text>
+        <rect x="2082" y="29" width="270" height="36" rx="18" fill="#0f766e" />
+        <text x="2217" y="52" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff">UML 2.5 | Cross-Diagram Synced</text>
+
+        <!-- Dynamic Ordered Layers -->
+        <g id="phaseBgLayer"></g>
+        <g id="lifelinesLayer"></g>
+        <g id="activationsLayer"></g>
+        <g id="fragmentsLayer"></g>
+        <g id="messagesLayer"></g>
+        <g id="labelsLayer"></g>
+        <g id="headersLayer"></g>
+        <g id="legendLayer"></g>
+      </svg>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // 10 Lifelines mapped 1-to-1 to Class Diagram Stereotypes & Activity Diagram Swimlanes
+      const lifelines = [
+        { id: 'Donor',     x: 154,  stereo: '«actor»',                   name: 'Donor',                  sub: '[UC-01..02, UC-06]',   bg: '#0f4c5c' },
+        { id: 'Portal',    x: 382,  stereo: '«boundary / UI»',           name: 'WebPortal',              sub: 'Read-Only Donor View', bg: '#1d4ed8' },
+        { id: 'Rep',       x: 610,  stereo: '«actor»',                   name: 'InstitutionRep',         sub: '[UC-07..21, UC-29]',   bg: '#0f4c5c' },
+        { id: 'Supplier',  x: 838,  stereo: '«actor / entity»',          name: 'Supplier',               sub: '[UC-14, 17..18, 21]',  bg: '#0f4c5c' },
+        { id: 'Approver',  x: 1066, stereo: '«actor»',                   name: 'FinancialApprover',      sub: 'Gates 1-3 & UC-05',    bg: '#0f4c5c' },
+        { id: 'Backend',   x: 1294, stereo: '«control · Modules 1-3»',   name: 'ApplicationBackend',     sub: 'Controllers + DB',     bg: '#b45309' },
+        { id: 'PSP',       x: 1522, stereo: '«boundary / PSP»',          name: 'PSPGateway',             sub: '[UC-03]',              bg: '#1d4ed8' },
+        { id: 'Bank',      x: 1750, stereo: '«boundary + entity»',       name: 'DesignatedBank',         sub: 'BankGW / CBE [05,27]', bg: '#0e7490' },
+        { id: 'ChainGW',   x: 1978, stereo: '«boundary / web3»',         name: 'BlockchainGateway',      sub: 'Event Reader + Retry', bg: '#1d4ed8' },
+        { id: 'Contract',  x: 2206, stereo: '«smart contract / EVM»',    name: 'CharityFundingContract', sub: 'Internal Audit Layer', bg: '#6d28d9' }
+      ];
+
+      const llById = {};
+      lifelines.forEach((l, idx) => { l.idx = idx; llById[l.id] = l; });
+
+      const phasesMeta = [
+        { id: 1, title: 'PHASE 1 · Campaign Publishing, Donation, PSP Verification & Bank Settlement [UC-01..UC-07]', short: 'Phase 1 · Donation & Settlement', color: '#1d4ed8' },
+        { id: 2, title: 'PHASE 2 · Budget Approval (Gate 1), Procurement, Purchase Approval (Gate 2) & Corrected PO [UC-08..UC-17]', short: 'Phase 2 · Budget & Procurement', color: '#b45309' },
+        { id: 3, title: 'PHASE 3 · Physical Delivery Verification & Off-Chain Evidence SHA-256 Integrity Hashing [UC-18..UC-25]', short: 'Phase 3 · Delivery & Evidence', color: '#0f766e' },
+        { id: 4, title: 'PHASE 4 · Payment Auth (Gate 3), Bank Payout, Parallel Settlement, Milestones & Read-Only Donor UI [UC-26..UC-29, 01, 06, 07]', short: 'Phase 4 · Payout, Milestones & Donor UI', color: '#6d28d9' }
+      ];
+
+      // Complete chronological interaction flow across all 4 Phases (100% synced with Use Case, Activity & Class Diagrams)
+      const flow = [
+        // ==================== PHASE 1 ====================
+        { type: 'phase', phase: 1 },
+        { type: 'msg', phase: 1, from: 'Rep',     to: 'Backend',  kind: 'sync',  color: 'slate',  text: '1. manageCampaign(data) -> publish() [UC-07]' },
+        { type: 'msg', phase: 1, from: 'Donor',   to: 'Portal',   kind: 'sync',  color: 'slate',  text: '2. browseCampaigns() & makeDonation(cId, amt EGP) [UC-01, UC-02]' },
+        { type: 'msg', phase: 1, from: 'Portal',  to: 'Backend',  kind: 'sync',  color: 'blue',   text: '3. submitDonationOrder(cId, amt) [UC-02]' },
+        { type: 'msg', phase: 1, from: 'Backend', to: 'PSP',      kind: 'sync',  color: 'blue',   text: '4. processPayment(amt) [UC-03]' },
+        { type: 'msg', phase: 1, from: 'PSP',     to: 'Backend',  kind: 'reply', color: 'blue',   text: '5. signedCallback(sig, ref, status) [UC-03]' },
+        { type: 'self', phase: 1, on: 'Backend',  color: 'amber', text: '6. verifyPspCallback(sig, ref) [UC-03]' },
+
+        { type: 'fragStart', id: 'alt1', phase: 1, op: 'alt', guard: '[Payment verified]', from: 'Donor', to: 'Contract', depth: 0, color: 'blue' },
+          { type: 'fragStart', id: 'par1', phase: 1, op: 'par', guard: '[F1 -> J1 · Branch A: Application Backend (Off-Chain DB)]', from: 'Backend', to: 'Contract', depth: 1, color: 'purple' },
+            { type: 'self', phase: 1, on: 'Backend', color: 'amber', text: '7a. recordConfirmedDonation(dId) & confirmPspReceipt(ref) [UC-04]' },
+          { type: 'fragDiv', id: 'par1', guard: '[Branch B: Blockchain Network (Smart Contract)]' },
+            { type: 'msg', phase: 1, from: 'Backend',  to: 'ChainGW',  kind: 'async', color: 'purple', text: '7b. recordDonationOnChain(cId, amt) [UC-04, UC-06]' },
+            { type: 'msg', phase: 1, from: 'ChainGW',  to: 'Contract', kind: 'sync',  color: 'purple', text: '8. recordVerifiedDonation(cId, amt)' },
+            { type: 'msg', phase: 1, from: 'Contract', to: 'ChainGW',  kind: 'reply', color: 'blue',   text: '9. emit DonationVerifiedEvent(txHash)' },
+            { type: 'fragStart', id: 'opt1', phase: 1, op: 'opt', guard: '[Blockchain Anchor Failed]', from: 'PSP', to: 'Contract', depth: 2, color: 'rose' },
+              { type: 'self', phase: 1, on: 'ChainGW', side: 'left', color: 'rose', text: '9b. retryPendingAnchors() — preserve DB donation; PENDING_RETRY' },
+            { type: 'fragEnd', id: 'opt1' },
+          { type: 'fragEnd', id: 'par1' },
+          { type: 'msg', phase: 1, from: 'ChainGW', to: 'Backend', kind: 'reply', color: 'blue', text: '10. readContractEvents() & processIndexedEvents()' },
+          { type: 'msg', phase: 1, from: 'Backend', to: 'Portal',  kind: 'reply', color: 'blue', text: '11. updatePlatformRecords(verifiedDonation)' },
+          { type: 'msg', phase: 1, from: 'Portal',  to: 'Donor',   kind: 'reply', color: 'blue', text: '12. viewDonationHistory() [UC-06 · Read-Only, No Raw Hashes]' },
+        { type: 'fragDiv', id: 'alt1', guard: '[Payment failed]' },
+          { type: 'msg', phase: 1, from: 'Backend', to: 'Donor', kind: 'reply', color: 'rose', text: '13. logFailure & notifyPaymentFailed() — abort (no DB credit or anchor)' },
+        { type: 'fragEnd', id: 'alt1' },
+
+        { type: 'msg',  phase: 1, from: 'PSP',      to: 'Bank',    kind: 'async', color: 'teal', text: '14. clearIncomingFunds(dId, amt EGP) [UC-03 · Into Charity IBAN]' },
+        { type: 'msg',  phase: 1, from: 'Approver', to: 'Backend', kind: 'sync',  color: 'teal', text: '15. reconcileIncomingSettlement() [UC-05 · Rule #4]' },
+        { type: 'msg',  phase: 1, from: 'Backend',  to: 'Bank',    kind: 'sync',  color: 'teal', text: '16. reconcileSettlement() / provideStatement(ref) [UC-05]' },
+        { type: 'msg',  phase: 1, from: 'Bank',     to: 'Backend', kind: 'reply', color: 'teal', text: '17. incomingSettlementConfirmed(bankRef, settledAmt)' },
+        { type: 'self', phase: 1, on: 'Backend',    color: 'teal', text: '18. markBankSettled() & creditSettledPool(cId, amt) [UC-05 · Rule #1]' },
+
+        // ==================== PHASE 2 ====================
+        { type: 'phase', phase: 2 },
+        { type: 'fragStart', id: 'loop1', phase: 2, op: 'loop', guard: '[Until Budget Approved — Gate 1]', from: 'Rep', to: 'Contract', depth: 0, color: 'amber' },
+          { type: 'msg',  phase: 2, from: 'Rep',      to: 'Backend', kind: 'sync',  color: 'slate', text: '19. proposeBudget(cId, amt) [UC-08]' },
+          { type: 'self', phase: 2, on: 'Backend',    color: 'amber', text: '20. validateSettledFunds(cId, amt) [UC-09 · Rule #1]' },
+          { type: 'msg',  phase: 2, from: 'Approver', to: 'Backend', kind: 'sync',  color: 'slate', text: '21. reviewBudget() & re-validateSettledFunds() [UC-09, UC-10]' },
+          { type: 'fragStart', id: 'alt2', phase: 2, op: 'alt', guard: '[Gate 1: Approved]', from: 'Rep', to: 'Contract', depth: 1, color: 'teal' },
+            { type: 'msg', phase: 2, from: 'Approver', to: 'Backend',  kind: 'sync',  color: 'teal',   text: '22. approveBudget(bId) -> activateBudget(bId) [UC-10]' },
+            { type: 'msg', phase: 2, from: 'Backend',  to: 'ChainGW',  kind: 'async', color: 'purple', text: '23. anchorBudgetApproval(bId, cap) [UC-10]' },
+            { type: 'msg', phase: 2, from: 'ChainGW',  to: 'Contract', kind: 'sync',  color: 'purple', text: '24. anchorBudgetApproval(bId, cap) [emit Event]' },
+          { type: 'fragDiv', id: 'alt2', guard: '[Gate 1: Revision required]' },
+            { type: 'msg', phase: 2, from: 'Approver', to: 'Rep', kind: 'reply', color: 'rose', text: '25. requestRevision(reason) [UC-11]' },
+          { type: 'fragEnd', id: 'alt2' },
+        { type: 'fragEnd', id: 'loop1' },
+
+        { type: 'msg', phase: 2, from: 'Supplier', to: 'Backend', kind: 'sync', color: 'slate', text: '26. submitQuotation(reqId, quotedAmt) [UC-14]' },
+
+        { type: 'fragStart', id: 'loop2', phase: 2, op: 'loop', guard: '[Until Purchase Approved — Gate 2 · Rule #2]', from: 'Rep', to: 'Contract', depth: 0, color: 'amber' },
+          { type: 'msg',  phase: 2, from: 'Rep',      to: 'Backend', kind: 'sync',  color: 'slate', text: '27. submitPurchaseRequest(reqId, selectedQuote) [UC-12]' },
+          { type: 'self', phase: 2, on: 'Backend',    color: 'amber', text: '28. validateRemainingBudget(bId, amt) [UC-13]' },
+          { type: 'msg',  phase: 2, from: 'Approver', to: 'Backend', kind: 'sync',  color: 'slate', text: '29. reviewPurchaseRequest() & re-validateBudget() [UC-13, UC-15]' },
+          { type: 'fragStart', id: 'alt3', phase: 2, op: 'alt', guard: '[Gate 2: Approved]', from: 'Rep', to: 'Contract', depth: 1, color: 'teal' },
+            { type: 'msg',  phase: 2, from: 'Approver', to: 'Backend',  kind: 'sync',  color: 'teal',   text: '30. approvePurchaseRequest(reqId) [UC-15]' },
+            { type: 'msg',  phase: 2, from: 'Rep',      to: 'Supplier', kind: 'sync',  color: 'amber',  text: '31. issuePurchaseOrder(poNum) [UC-17]' },
+            { type: 'self', phase: 2, on: 'Backend',    color: 'amber', text: '32. commitFunds(amt) [Available -> Committed · Off-Chain 4-State Ledger]' },
+            { type: 'msg',  phase: 2, from: 'Backend',  to: 'ChainGW',  kind: 'async', color: 'purple', text: '33. submitPurchaseOrderOnChain(poNum) [UC-17]' },
+            { type: 'msg',  phase: 2, from: 'ChainGW',  to: 'Contract', kind: 'sync',  color: 'purple', text: '34. submitPurchaseOrder(poNum) [UC-17 · PO Only]' },
+          { type: 'fragDiv', id: 'alt3', guard: '[Gate 2: Correction required]' },
+            { type: 'msg', phase: 2, from: 'Approver', to: 'Rep', kind: 'reply', color: 'rose', text: '35. requestCorrections(reason) [UC-16]' },
+          { type: 'fragEnd', id: 'alt3' },
+        { type: 'fragEnd', id: 'loop2' },
+
+        // ==================== PHASE 3 ====================
+        { type: 'phase', phase: 3 },
+        { type: 'fragStart', id: 'loop3', phase: 3, op: 'loop', guard: '[Until Physical Delivery Accepted — Rule #3]', from: 'Rep', to: 'Backend', depth: 0, color: 'teal' },
+          { type: 'msg', phase: 3, from: 'Supplier', to: 'Rep',     kind: 'sync', color: 'slate', text: '36. deliverSupplies(poNum) [UC-18]' },
+          { type: 'msg', phase: 3, from: 'Supplier', to: 'Backend', kind: 'sync', color: 'slate', text: '37. fulfillDeliveryAndUploadDocs(reqId, invoice, deliveryNote) [UC-18]' },
+          { type: 'msg', phase: 3, from: 'Rep',      to: 'Backend', kind: 'sync', color: 'teal',  text: '38. confirmPhysicalDelivery(reqId, deliveryAccepted) [UC-19]' },
+          { type: 'fragStart', id: 'opt2', phase: 3, op: 'opt', guard: '[Delivery Discrepancy]', from: 'Rep', to: 'Supplier', depth: 1, color: 'rose' },
+            { type: 'msg', phase: 3, from: 'Rep', to: 'Supplier', kind: 'reply', color: 'rose', text: '39. reportDeliveryDiscrepancy(reqId) [UC-20]' },
+          { type: 'fragEnd', id: 'opt2' },
+        { type: 'fragEnd', id: 'loop3' },
+
+        { type: 'fragStart', id: 'loop4', phase: 3, op: 'loop', guard: '[Until Evidence Approved — Rule #3 & Rule #5]', from: 'Rep', to: 'Contract', depth: 0, color: 'teal' },
+          { type: 'msg',  phase: 3, from: 'Rep',      to: 'Backend',  kind: 'sync',  color: 'slate',  text: '40. submitEvidence(reqId, files) [UC-21]' },
+          { type: 'self', phase: 3, on: 'Backend',    color: 'teal',  text: '41. storeAndHashEvidence(files) -> computeSha256() [UC-22 · Off-Chain Docs & PII]' },
+          { type: 'msg',  phase: 3, from: 'Backend',  to: 'ChainGW',  kind: 'async', color: 'purple', text: '42. anchorEvidenceHash(evId, sha256) [UC-22]' },
+          { type: 'msg',  phase: 3, from: 'ChainGW',  to: 'Contract', kind: 'sync',  color: 'purple', text: '43. anchorEvidenceAndVerify(evId, sha256) [UC-22, UC-24]' },
+          { type: 'msg',  phase: 3, from: 'Approver', to: 'Backend',  kind: 'sync',  color: 'teal',   text: '44. reviewEvidence(evId) & verifyHashIntegrity(evId) [UC-23, UC-24]' },
+          { type: 'fragStart', id: 'alt4', phase: 3, op: 'alt', guard: '[Evidence Approved]', from: 'Rep', to: 'Backend', depth: 1, color: 'teal' },
+            { type: 'self', phase: 3, on: 'Backend', side: 'left', color: 'teal', text: '45. recordApprovalDecision(evId, APPROVED)' },
+          { type: 'fragDiv', id: 'alt4', guard: '[Evidence Correction required]' },
+            { type: 'msg', phase: 3, from: 'Approver', to: 'Rep', kind: 'reply', color: 'rose', text: '46. requestEvidenceCorrections(reason) [UC-25]' },
+          { type: 'fragEnd', id: 'alt4' },
+        { type: 'fragEnd', id: 'loop4' },
+
+        // ==================== PHASE 4 ====================
+        { type: 'phase', phase: 4 },
+        { type: 'msg', phase: 4, from: 'Approver', to: 'Backend', kind: 'sync',  color: 'teal', text: '47. authorizePayment(reqId) [UC-26 · Gate 3]' },
+        { type: 'msg', phase: 4, from: 'Backend',  to: 'Bank',    kind: 'sync',  color: 'teal', text: '48. executeTransfer(iban) / executeSupplierTransfer(iban, amt EGP) [UC-27]' },
+        { type: 'msg', phase: 4, from: 'Bank',     to: 'Backend', kind: 'reply', color: 'teal', text: '49. transferResult(bankRef, status) [UC-27]' },
+
+        { type: 'fragStart', id: 'alt5', phase: 4, op: 'alt', guard: '[Transfer successful]', from: 'Backend', to: 'Contract', depth: 0, color: 'purple' },
+          { type: 'fragStart', id: 'par2', phase: 4, op: 'par', guard: '[F2 -> J2 · Branch A: Application Backend (Off-Chain Ledger & Audit)]', from: 'Backend', to: 'Contract', depth: 1, color: 'purple' },
+            { type: 'self', phase: 4, on: 'Backend', color: 'teal', text: '50a. executeAndReconcilePayout(reqId) & markPaid(amt) [Committed -> Paid · UC-28, UC-29]' },
+          { type: 'fragDiv', id: 'par2', guard: '[Branch B: Blockchain Network (Smart Contract)]' },
+            { type: 'msg', phase: 4, from: 'Backend',  to: 'ChainGW',  kind: 'async', color: 'purple', text: '50b. recordSettlementProof(reqId, bankRef) [UC-28]' },
+            { type: 'msg', phase: 4, from: 'ChainGW',  to: 'Contract', kind: 'sync',  color: 'purple', text: '51. recordSettlementProof(reqId, ref) [emit Event]' },
+            { type: 'fragStart', id: 'opt3', phase: 4, op: 'opt', guard: '[Blockchain Anchor Failed]', from: 'PSP', to: 'Contract', depth: 2, color: 'rose' },
+              { type: 'self', phase: 4, on: 'ChainGW', side: 'left', color: 'rose', text: '51b. retryPendingAnchors() — preserve Paid settlement; PENDING_RETRY' },
+            { type: 'fragEnd', id: 'opt3' },
+          { type: 'fragEnd', id: 'par2' },
+        { type: 'fragDiv', id: 'alt5', guard: '[Transfer failed]' },
+          { type: 'self', phase: 4, on: 'Backend', color: 'rose', text: '52. logTransferFailure() — keep Committed (do NOT mark Paid; UC-28 skipped)' },
+        { type: 'fragEnd', id: 'alt5' },
+
+        // Milestones, Event Indexing & Read-Only Donor Visibility
+        { type: 'msg', phase: 4, from: 'Rep',      to: 'Backend',  kind: 'sync',  color: 'slate',  text: '53. updateMilestoneProgress(id, progress, evRefs) [UC-07 · DB Timestamp]' },
+        { type: 'msg', phase: 4, from: 'Backend',  to: 'ChainGW',  kind: 'async', color: 'purple', text: '54. anchorMilestoneProgress(cId, hash)' },
+        { type: 'msg', phase: 4, from: 'ChainGW',  to: 'Contract', kind: 'sync',  color: 'purple', text: '55. anchorMilestoneProgress(cId, hash) [emit Event]' },
+        { type: 'msg', phase: 4, from: 'ChainGW',  to: 'Backend',  kind: 'reply', color: 'blue',   text: '56. readContractEvents() & processIndexedEvents()' },
+        { type: 'msg', phase: 4, from: 'Donor',    to: 'Portal',   kind: 'sync',  color: 'blue',   text: '57. viewDashboard() / viewCampaignProgress() [UC-01, UC-06]' },
+        { type: 'msg', phase: 4, from: 'Portal',   to: 'Backend',  kind: 'sync',  color: 'blue',   text: '58. getIndexedUpdates(donorId) [Donations, Milestones, Settlements]' },
+        { type: 'msg', phase: 4, from: 'Backend',  to: 'Donor',    kind: 'reply', color: 'blue',   text: '59. displayReadOnlyDonorDashboard() [No Raw Hashes / No Direct Web3]' },
+        { type: 'msg', phase: 4, from: 'Approver', to: 'Backend',  kind: 'sync',  color: 'teal',   text: '60. viewFinancialAndEvidenceAuditTrail() [UC-29 · Approver & Rep]' }
+      ];
+
+      const colorVar = {
+        slate:  'var(--foreground)',
+        blue:   'var(--chart-1)',
+        teal:   'var(--chart-2)',
+        amber:  'var(--chart-3)',
+        rose:   'var(--chart-4)',
+        purple: 'var(--chart-5)'
+      };
+
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      function el(tag, attrs, parent) {
+        const node = document.createElementNS(SVG_NS, tag);
+        if (attrs) Object.keys(attrs).forEach(k => node.setAttribute(k, String(attrs[k])));
+        if (parent) parent.appendChild(node);
+        return node;
+      }
+
+      const phaseBgLayer    = document.getElementById('phaseBgLayer');
+      const lifelinesLayer  = document.getElementById('lifelinesLayer');
+      const activationsLayer= document.getElementById('activationsLayer');
+      const fragmentsLayer  = document.getElementById('fragmentsLayer');
+      const messagesLayer   = document.getElementById('messagesLayer');
+      const labelsLayer     = document.getElementById('labelsLayer');
+      const headersLayer    = document.getElementById('headersLayer');
+      const legendLayer     = document.getElementById('legendLayer');
+
+      // 1. Auto-Layout Pass: compute clean non-overlapping Y coordinates
+      let curY = 172;
+      const openFrags = {};
+      const closedFrags = [];
+      const phaseSpans = {};
+      const placed = [];
+
+      flow.forEach(item => {
+        if (item.type === 'phase') {
+          if (item.phase > 1) curY += 14;
+          const y = curY;
+          placed.push({ ...item, y });
+          phaseSpans[item.phase] = { startY: y, endY: y };
+          curY += 48;
+        } else if (item.type === 'fragStart') {
+          curY += 8;
+          const f = { ...item, y1: curY, divs: [], y2: curY };
+          openFrags[item.id] = f;
+          curY += 36;
+        } else if (item.type === 'fragDiv') {
+          curY += 8;
+          const f = openFrags[item.id];
+          f.divs.push({ y: curY, guard: item.guard });
+          curY += 34;
+        } else if (item.type === 'fragEnd') {
+          const f = openFrags[item.id];
+          curY += 6;
+          f.y2 = curY;
+          closedFrags.push(f);
+          delete openFrags[item.id];
+          curY += 12;
+        } else if (item.type === 'msg') {
+          const y = curY + 14;
+          placed.push({ ...item, y });
+          phaseSpans[item.phase].endY = y + 18;
+          curY += 40;
+        } else if (item.type === 'self') {
+          const y = curY + 10;
+          placed.push({ ...item, y });
+          phaseSpans[item.phase].endY = y + 32;
+          curY += 46;
+        }
+      });
+
+      const LL_TOP_Y = 96;
+      const LL_HDR_H = 58;
+      const LL_END_Y = curY + 18;
+      const BOT_HDR_Y = LL_END_Y;
+      const LEGEND_Y = BOT_HDR_Y + LL_HDR_H + 18;
+      const TOTAL_H = LEGEND_Y + 78;
+
+      const svgRoot = document.getElementById('seqSvg');
+      if (svgRoot && svgRoot.setAttribute) {
+        svgRoot.setAttribute('viewBox', `0 0 2400 ${TOTAL_H}`);
+      }
+
+      // 2. Render Phase Background Bands & Banner Headers
+      placed.filter(p => p.type === 'phase').forEach(p => {
+        const meta = phasesMeta[p.phase - 1];
+        const span = phaseSpans[p.phase];
+        const bandH = (span.endY - p.y) + 18;
+        el('rect', {
+          class: 'seq-item', 'data-phase': p.phase,
+          x: 24, y: p.y, width: 2352, height: bandH, rx: 10,
+          fill: 'var(--card)', 'fill-opacity': 0.35,
+          stroke: 'var(--border)', 'stroke-width': 1, 'stroke-dasharray': '5 4'
+        }, phaseBgLayer);
+        el('rect', {
+          class: 'seq-item', 'data-phase': p.phase,
+          x: 24, y: p.y, width: 2352, height: 32, rx: 8,
+          fill: meta.color
+        }, phaseBgLayer);
+        el('text', {
+          class: 'seq-item', 'data-phase': p.phase,
+          x: 44, y: p.y + 21, 'font-size': 13.5, 'font-weight': 700, fill: '#ffffff'
+        }, phaseBgLayer).textContent = meta.title;
+      });
+
+      // 3. Render Vertical Dashed Lifelines & Top/Bottom Participant Headers
+      lifelines.forEach(l => {
+        el('line', {
+          class: 'seq-ll', 'data-ll': l.id,
+          x1: l.x, y1: LL_TOP_Y + LL_HDR_H, x2: l.x, y2: LL_END_Y,
+          stroke: 'var(--border)', 'stroke-width': 1.8, 'stroke-dasharray': '7 5'
+        }, lifelinesLayer);
+
+        [LL_TOP_Y, BOT_HDR_Y].forEach(hy => {
+          const g = el('g', { class: 'll-head seq-ll', 'data-ll': l.id }, headersLayer);
+          const bx = l.x - 102;
+          el('rect', {
+            class: 'll-box', x: bx, y: hy, width: 204, height: LL_HDR_H, rx: 8,
+            fill: l.bg, stroke: l.bg, 'stroke-width': 2
+          }, g);
+          el('text', {
+            x: l.x, y: hy + 16, 'text-anchor': 'middle',
+            'font-size': 10.6, 'font-style': 'italic', fill: '#e2e8f0'
+          }, g).textContent = l.stereo;
+          el('text', {
+            x: l.x, y: hy + 35, 'text-anchor': 'middle',
+            'font-size': 13.4, 'font-weight': 700, fill: '#ffffff'
+          }, g).textContent = l.name;
+          el('text', {
+            x: l.x, y: hy + 50, 'text-anchor': 'middle',
+            'font-size': 10.2, fill: '#cbd5e1'
+          }, g).textContent = l.sub;
+          g.addEventListener('click', () => selectLifeline(l.id));
+        });
+      });
+
+      // 4. Render Execution Specification (Activation) Bars per Phase & Active Lifeline
+      const activeWindows = {};
+      placed.filter(p => p.type === 'msg' || p.type === 'self').forEach(p => {
+        const ids = p.type === 'self' ? [p.on] : [p.from, p.to];
+        ids.forEach(id => {
+          const key = `${p.phase}:${id}`;
+          if (!activeWindows[key]) activeWindows[key] = { phase: p.phase, id, y1: p.y - 8, y2: p.y + 18 };
+          else activeWindows[key].y2 = Math.max(activeWindows[key].y2, p.y + (p.type === 'self' ? 28 : 14));
+        });
+      });
+      Object.values(activeWindows).forEach(w => {
+        const l = llById[w.id];
+        el('rect', {
+          class: 'seq-item seq-ll', 'data-phase': w.phase, 'data-ll': w.id,
+          x: l.x - 6, y: w.y1, width: 12, height: Math.max(22, w.y2 - w.y1), rx: 3,
+          fill: 'var(--background)', stroke: l.bg, 'stroke-width': 1.6
+        }, activationsLayer);
+      });
+
+      // 5. Render UML 2.5 Combined Fragments (alt, par, loop, opt)
+      closedFrags.forEach(f => {
+        const x1 = llById[f.from].x - 94 + f.depth * 14;
+        const x2 = llById[f.to].x + 94 - f.depth * 14;
+        const stroke = colorVar[f.color] || 'var(--foreground)';
+        const g = el('g', { class: 'seq-frag', 'data-phase': f.phase }, fragmentsLayer);
+
+        // Outer frame
+        el('rect', {
+          x: x1, y: f.y1, width: x2 - x1, height: f.y2 - f.y1, rx: 6,
+          fill: 'var(--background)', 'fill-opacity': 0.25,
+          stroke: stroke, 'stroke-width': 1.7
+        }, g);
+
+        // UML Pentagon Operator Tab
+        const tabW = 58;
+        const tabH = 22;
+        el('path', {
+          d: `M ${x1} ${f.y1} L ${x1 + tabW} ${f.y1} L ${x1 + tabW} ${f.y1 + tabH - 7} L ${x1 + tabW - 8} ${f.y1 + tabH} L ${x1} ${f.y1 + tabH} Z`,
+          fill: stroke, stroke: stroke, 'stroke-width': 1
+        }, g);
+        el('text', {
+          x: x1 + (tabW - 6) / 2, y: f.y1 + 15.5, 'text-anchor': 'middle',
+          'font-size': 12, 'font-weight': 700, fill: '#ffffff'
+        }, g).textContent = f.op;
+
+        // First operand guard pill
+        const gw = f.guard.length * 6.8 + 14;
+        el('rect', {
+          x: x1 + tabW + 8, y: f.y1 + 2, width: gw.toFixed(1), height: 19, rx: 4,
+          fill: 'var(--background)'
+        }, g);
+        el('text', {
+          x: x1 + tabW + 15, y: f.y1 + 15.5,
+          'font-size': 11.8, 'font-weight': 700, fill: stroke
+        }, g).textContent = f.guard;
+
+        // Operand dividers (dashed lines + guard pills)
+        f.divs.forEach(d => {
+          el('line', {
+            x1: x1, y1: d.y, x2: x2, y2: d.y,
+            stroke: stroke, 'stroke-width': 1.4, 'stroke-dasharray': '7 5'
+          }, g);
+          const dgw = d.guard.length * 6.8 + 14;
+          el('rect', {
+            x: x1 + 10, y: d.y + 4, width: dgw.toFixed(1), height: 19, rx: 4,
+            fill: 'var(--background)'
+          }, g);
+          el('text', {
+            x: x1 + 17, y: d.y + 17.5,
+            'font-size': 11.8, 'font-weight': 700, fill: stroke
+          }, g).textContent = d.guard;
+        });
+      });
+
+      // 6. Render Messages & Self-Calls + Clean White-Backed Pill Labels (strictly above lines & lifelines)
+      placed.forEach(p => {
+        if (p.type === 'msg') {
+          const x1Raw = llById[p.from].x;
+          const x2Raw = llById[p.to].x;
+          const dir = x2Raw > x1Raw ? 1 : -1;
+          const x1 = x1Raw + dir * 6;
+          const x2 = x2Raw - dir * 6;
+          const stroke = colorVar[p.color] || 'var(--foreground)';
+          const marker = (p.kind === 'sync' ? `url(#sync-${p.color})` : `url(#open-${p.color})`);
+
+          const mg = el('g', { class: 'seq-item', 'data-phase': p.phase, 'data-from': p.from, 'data-to': p.to }, messagesLayer);
+          const lineAttrs = {
+            x1, y1: p.y, x2, y2: p.y,
+            stroke, 'stroke-width': 1.9,
+            'marker-end': marker
+          };
+          if (p.kind === 'reply') lineAttrs['stroke-dasharray'] = '6 4';
+          el('line', lineAttrs, mg);
+
+          const lg = el('g', { class: 'seq-item', 'data-phase': p.phase, 'data-from': p.from, 'data-to': p.to }, labelsLayer);
+          const midX = (x1 + x2) / 2;
+          const pw = Math.min(Math.max(90, p.text.length * 6.5 + 16), 660);
+          // Clamp label pill inside safe canvas margins [40 .. 2360]
+          const clampedMid = Math.max(66 + pw / 2, Math.min(2296 - pw / 2, midX));
+          el('rect', {
+            x: (clampedMid - pw / 2).toFixed(1), y: (p.y - 21).toFixed(1),
+            width: pw.toFixed(1), height: 18, rx: 4,
+            fill: 'var(--background)'
+          }, lg);
+          el('text', {
+            x: clampedMid.toFixed(1), y: (p.y - 8).toFixed(1), 'text-anchor': 'middle',
+            'font-size': 11.8, 'font-weight': 600, fill: stroke
+          }, lg).textContent = p.text;
+        } else if (p.type === 'self') {
+          const lx = llById[p.on].x;
+          const stroke = colorVar[p.color] || 'var(--foreground)';
+          const goLeft = p.side === 'left';
+          const sx = goLeft ? lx - 6 : lx + 6;
+          const ox = goLeft ? lx - 38 : lx + 38;
+          const mg = el('g', { class: 'seq-item', 'data-phase': p.phase, 'data-from': p.on, 'data-to': p.on }, messagesLayer);
+          el('path', {
+            d: `M ${sx} ${p.y} L ${ox} ${p.y} L ${ox} ${p.y + 22} L ${sx} ${p.y + 22}`,
+            fill: 'none', stroke, 'stroke-width': 1.9,
+            'marker-end': `url(#sync-${p.color})`
+          }, mg);
+
+          const lg = el('g', { class: 'seq-item', 'data-phase': p.phase, 'data-from': p.on, 'data-to': p.on }, labelsLayer);
+          const pw = p.text.length * 6.5 + 16;
+          const rx = goLeft ? (ox - 8 - pw) : (ox + 8);
+          el('rect', {
+            x: rx.toFixed(1), y: (p.y + 1).toFixed(1),
+            width: pw.toFixed(1), height: 19, rx: 4,
+            fill: 'var(--background)', stroke: stroke, 'stroke-width': 0.7
+          }, lg);
+          el('text', {
+            x: (rx + 8).toFixed(1), y: (p.y + 14.5).toFixed(1),
+            'font-size': 11.6, 'font-weight': 600, fill: stroke
+          }, lg).textContent = p.text;
+        }
+      });
+
+      // 7. Legend Footer
+      el('rect', {
+        x: 24, y: LEGEND_Y, width: 2352, height: 60, rx: 10,
+        fill: 'var(--card)', stroke: 'var(--border)', 'stroke-width': 1.5
+      }, legendLayer);
+      const legItems = [
+        { type: 'box',  x: 46,   fill: '#0f4c5c', label: 'Actors (User Subclasses & Supplier)' },
+        { type: 'box',  x: 312,  fill: '#1d4ed8', label: 'Boundary (UI, PSP, Web3 Reader)' },
+        { type: 'box',  x: 562,  fill: '#b45309', label: 'Control (ApplicationBackend + DB)' },
+        { type: 'box',  x: 816,  fill: '#0e7490', label: 'DesignatedBank (CBE-Supervised)' },
+        { type: 'box',  x: 1066, fill: '#6d28d9', label: 'Smart Contract (Internal EVM)' },
+        { type: 'line', x: 1300, dash: false, marker: 'url(#sync-slate)',  stroke: 'var(--foreground)', label: 'Sync Call' },
+        { type: 'line', x: 1430, dash: false, marker: 'url(#open-purple)', stroke: 'var(--chart-5)',    label: 'Async Call' },
+        { type: 'line', x: 1572, dash: true,  marker: 'url(#open-blue)',   stroke: 'var(--chart-1)',    label: 'Reply / Event' },
+        { type: 'tag',  x: 1732, fill: '#1d4ed8', tag: 'alt',  label: 'Decision Gate' },
+        { type: 'tag',  x: 1882, fill: '#6d28d9', tag: 'par',  label: 'Fork/Join Parallel' },
+        { type: 'tag',  x: 2054, fill: '#0f766e', tag: 'loop', label: 'Revision Loop' },
+        { type: 'tag',  x: 2206, fill: '#be123c', tag: 'opt',  label: 'Optional / Retry' }
+      ];
+      legItems.forEach(it => {
+        if (it.type === 'box') {
+          el('rect', { x: it.x, y: LEGEND_Y + 21, width: 16, height: 16, rx: 4, fill: it.fill }, legendLayer);
+          el('text', { x: it.x + 23, y: LEGEND_Y + 34, 'font-size': 12.5, 'font-weight': 600, fill: 'var(--foreground)' }, legendLayer).textContent = it.label;
+        } else if (it.type === 'line') {
+          const la = { x1: it.x, y1: LEGEND_Y + 29, x2: it.x + 38, y2: LEGEND_Y + 29, stroke: it.stroke, 'stroke-width': 1.9, 'marker-end': it.marker };
+          if (it.dash) la['stroke-dasharray'] = '6 4';
+          el('line', la, legendLayer);
+          el('text', { x: it.x + 46, y: LEGEND_Y + 34, 'font-size': 12.5, fill: 'var(--foreground)' }, legendLayer).textContent = it.label;
+        } else if (it.type === 'tag') {
+          el('rect', { x: it.x, y: LEGEND_Y + 20, width: 38, height: 18, rx: 4, fill: it.fill }, legendLayer);
+          el('text', { x: it.x + 19, y: LEGEND_Y + 33, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#ffffff' }, legendLayer).textContent = it.tag;
+          el('text', { x: it.x + 44, y: LEGEND_Y + 34, 'font-size': 12.5, fill: 'var(--foreground)' }, legendLayer).textContent = it.label;
+        }
+      });
+
+      // 8. Interactive Phase Filter Pills & Lifeline Isolation
+      const phasePills = document.getElementById('phasePills');
+      phasesMeta.forEach(pm => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'phase-pill px-2.5 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)] transition cursor-pointer';
+        btn.dataset.phase = pm.id;
+        btn.textContent = pm.short;
+        btn.addEventListener('click', () => filterPhase(pm.id));
+        phasePills.appendChild(btn);
+      });
+
+      function clearSelection() {
+        document.querySelectorAll('.seq-item, .seq-frag, .seq-ll').forEach(n => n.classList.remove('dimmed', 'highlighted', 'll-selected'));
+        document.querySelectorAll('.phase-pill').forEach(p => p.classList.remove('bg-[var(--primary)]', 'text-[var(--primary-foreground)]', 'border-[var(--primary)]'));
+      }
+
+      function filterPhase(pid) {
+        clearSelection();
+        document.querySelectorAll('.seq-item, .seq-frag').forEach(n => {
+          n.classList.add(String(n.dataset.phase) === String(pid) ? 'highlighted' : 'dimmed');
+        });
+        const pill = document.querySelector(`.phase-pill[data-phase="${pid}"]`);
+        if (pill) pill.classList.add('bg-[var(--primary)]', 'text-[var(--primary-foreground)]', 'border-[var(--primary)]');
+      }
+
+      function selectLifeline(lid) {
+        clearSelection();
+        const relatedLLs = new Set([lid]);
+        placed.forEach(p => {
+          if (p.type === 'msg' && (p.from === lid || p.to === lid)) {
+            relatedLLs.add(p.from);
+            relatedLLs.add(p.to);
+          }
+        });
+        document.querySelectorAll('.seq-ll').forEach(n => {
+          const id = n.dataset.ll;
+          n.classList.add(relatedLLs.has(id) ? 'highlighted' : 'dimmed');
+          if (id === lid) n.classList.add('ll-selected');
+        });
+        document.querySelectorAll('.seq-item').forEach(n => {
+          if (n.dataset.from || n.dataset.to) {
+            const active = n.dataset.from === lid || n.dataset.to === lid;
+            n.classList.add(active ? 'highlighted' : 'dimmed');
+          }
+        });
+      }
+
+      document.getElementById('btnReset').addEventListener('click', clearSelection);
+
+      document.getElementById('btnExportSvg').addEventListener('click', () => {
+        clearSelection();
+        const svgEl = document.getElementById('seqSvg');
+        const clone = svgEl.cloneNode(true);
+        clone.setAttribute('width', '2400');
+        clone.setAttribute('height', String(TOTAL_H));
+        const printPalette = {
+          'var(--background)': '#ffffff',
+          'var(--card)': '#f8fafc',
+          'var(--foreground)': '#0f172a',
+          'var(--muted-foreground)': '#475569',
+          'var(--border)': '#cbd5e1',
+          'var(--chart-1)': '#1d4ed8',
+          'var(--chart-2)': '#0f766e',
+          'var(--chart-3)': '#b45309',
+          'var(--chart-4)': '#be123c',
+          'var(--chart-5)': '#6d28d9',
+          'var(--chart-6)': '#0f4c5c'
+        };
+        let svgStr = new XMLSerializer().serializeToString(clone);
+        for (const [k, v] of Object.entries(printPalette)) svgStr = svgStr.split(k).join(v);
+        svgStr = svgStr.replace('<defs>', '<rect width="100%" height="100%" fill="#ffffff"/><style>text{font-family:Segoe UI,Arial,sans-serif;}</style><defs>');
+        const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'charity-system-sequence-diagram.svg';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+    })();
+  </script>
+</body>
+</html>
