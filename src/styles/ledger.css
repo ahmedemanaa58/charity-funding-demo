@@ -1,0 +1,191 @@
+/* Live 4-State Financial Budget Ledger Bar */
+.ledger-shell {
+  background: linear-gradient(135deg, var(--teal-950) 0%, var(--teal-900) 100%);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  color: var(--white);
+  box-shadow: var(--shadow-sm);
+}
+
+.ledger-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.ledger-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ledger-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.ledger-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.14);
+  color: #cffafe;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.ledger-formula {
+  font-size: 11.8px;
+  color: #cbd5e1;
+  font-family: var(--font-mono);
+}
+
+.ledger-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ledger-kpi {
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: relative;
+  overflow: hidden;
+}
+
+.ledger-kpi::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+}
+
+.ledger-kpi.kpi-settled::before {
+  background: #38bdf8;
+}
+
+.ledger-kpi.kpi-allocated::before {
+  background: #818cf8;
+}
+
+.ledger-kpi.kpi-committed::before {
+  background: #fbbf24;
+}
+
+.ledger-kpi.kpi-paid::before {
+  background: #34d399;
+}
+
+.ledger-kpi.kpi-available::before {
+  background: #2dd4bf;
+}
+
+.ledger-kpi-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #cbd5e1;
+}
+
+.ledger-kpi-value {
+  font-size: 18px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--white);
+}
+
+.ledger-kpi-sub {
+  font-size: 11px;
+  color: #bae6fd;
+}
+
+/* Stacked Distribution Bar */
+.ledger-bar-section {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.ledger-bar-track {
+  width: 100%;
+  height: 9px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.15);
+  overflow: hidden;
+  display: flex;
+}
+
+.ledger-seg {
+  height: 100%;
+  transition: width 0.35s ease;
+}
+
+.ledger-seg.seg-paid {
+  background: #34d399;
+}
+
+.ledger-seg.seg-committed {
+  background: #fbbf24;
+}
+
+.ledger-seg.seg-available {
+  background: #2dd4bf;
+}
+
+.ledger-seg.seg-unallocated {
+  background: rgba(186, 230, 253, 0.45);
+}
+
+.ledger-bar-legend {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 11.5px;
+  color: #e2e8f0;
+}
+
+.ledger-legend-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.ledger-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ledger-swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+@media (max-width: 1024px) {
+  .ledger-kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .ledger-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
